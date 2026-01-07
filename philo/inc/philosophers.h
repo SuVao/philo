@@ -1,13 +1,13 @@
 /* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   philosophers.h                                     :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: pesilva- <pesilva-@student.42lisboa.com    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/01/25 19:22:33 by pesilva-          #+#    #+#             */
-/*   Updated: 2025/02/08 11:12:49 by pesilva-         ###   ########.fr       */
-/*                                                                            */
+/* */
+/* :::      ::::::::   */
+/* philosophers.h                                     :+:      :+:    :+:   */
+/* +:+ +:+         +:+     */
+/* By: pesilva- <pesilva-@student.42lisboa.com    +#+  +:+       +#+        */
+/* +#+#+#+#+#+   +#+           */
+/* Created: 2025/01/25 19:22:33 by pesilva-          #+#    #+#             */
+/* Updated: 2025/02/08 11:45:00 by pesilva-         ###   ########.fr       */
+/* */
 /* ************************************************************************** */
 
 #ifndef PHILOSOPHERS_H
@@ -21,15 +21,13 @@
 # include <limits.h>
 # include <stdbool.h>
 
-typedef struct s_table	t_table;
+/* ************************************************************************** */
+/* ENUMS & STRUCTURES                            */
+/* ************************************************************************** */
 
-typedef struct s_fork
-{
-	int				fork_id;
-	pthread_mutex_t	fork;
-}				t_fork;
+typedef struct s_table  t_table;
 
-typedef enum e_printfmutex
+typedef enum e_printf_status
 {
 	EAT,
 	SLEEP,
@@ -37,7 +35,7 @@ typedef enum e_printfmutex
 	LEFT_FORK,
 	RIGHT_FORK,
 	DEAD,
-}			t_printf_mutex;
+}	t_printf_status;
 
 typedef enum e_code
 {
@@ -45,7 +43,13 @@ typedef enum e_code
 	UNLOCK,
 	INIT,
 	DESTROY,
-}				t_code;
+}	t_code;
+
+typedef struct s_fork
+{
+	int				fork_id;
+	pthread_mutex_t	fork;
+}	t_fork;
 
 typedef struct s_philo
 {
@@ -61,7 +65,7 @@ typedef struct s_philo
 	pthread_mutex_t	philo_mute;
 	bool			sync_phi;
 	bool			is_eat;
-}					t_philo;
+}	t_philo;
 
 typedef struct s_table
 {
@@ -80,68 +84,83 @@ typedef struct s_table
 	t_philo			*philos;
 	int				shared_fork;
 	pthread_t		monitor;
-}				t_table;
+}	t_table;
 
-//init_threads
+/* ************************************************************************** */
+/* INITIALIZATION & SETUP                            */
+/* ************************************************************************** */
+
+void	init_philo_opc(char **av);
+void	init_table(char **av, t_table **table);
+void	seating_the_gentlemans(t_table *table, t_philo **philo);
+void	puting_the_forks_on_the_table(t_table *table, t_fork **forks_table);
+t_philo	create_philo(t_philo *philos, long i, t_table *table);
+t_fork	create_forks(t_fork *forks_table, long i);
+
+/* ************************************************************************** */
+/* THREADS & SIMULATION LOGIC                          */
+/* ************************************************************************** */
+
 void	ft_create_thread(t_table *table);
 void	ft_thread_join(t_table *table);
-
-//dinner
-void	*dog_life(void *philo1);
-void	mutex_threads(t_table *table, t_philo *philo);
 void	ft_sync_threads(t_philo *philos);
-void	ft_mutex_handler(pthread_mutex_t *mutex, t_code code);
+void	*dog_life(void *philo_ptr);
+void	ft_eat_routine(t_philo *philo);
+void	ft_philo_thinks(t_philo *philo);
+void	ft_think(t_philo *philo, long time);
 
-//checks
+/* ************************************************************************** */
+/* MONITORING & VALIDATION                           */
+/* ************************************************************************** */
+
+void	*monitor_routine(void *table_ptr);
+bool	found_dead_philo(t_philo *philo);
+bool	all_full(t_philo *philo);
+bool	check_gamela(t_table *table, int i);
 bool	ft_check_time(t_table *table);
+bool	all_philo_seats(pthread_mutex_t *mutex, int philos, int philo_nb);
 
-//cleaning_house
-void	washing_dishes(t_table *table);
-void	kickoff_the_clients(t_table *table);
+/* ************************************************************************** */
+/* THREAD-SAFE GETTERS & SETTERS                       */
+/* ************************************************************************** */
 
-//philo
-void	init_philo_opc(char **av);
+void	ft_set_bool(pthread_mutex_t *mutex, bool *dst, bool val);
+bool	ft_get_bool(pthread_mutex_t *mutex, bool *val);
+void	ft_set_int(pthread_mutex_t *mutex, int *dst, int val);
+int		ft_get_int(pthread_mutex_t *mutex, int *val);
+void	ft_set_long(pthread_mutex_t *mutex, long *dst, long val);
+long	ft_get_long(pthread_mutex_t *mutex, long *val);
+void	ft_set_stop(pthread_mutex_t *mutex, bool *stop, bool val);
+bool	ft_get_stop(pthread_mutex_t *mutex, bool *stop);
 
-//math_utils
+/* ************************************************************************** */
+/* MUTEX & PRINT HELPERS                           */
+/* ************************************************************************** */
+
+void	ft_mutex_handler(pthread_mutex_t *mutex, t_code code);
+void	mutex_threads(t_table *table, t_philo *philo);
+void	printf_mutex(t_printf_status status, t_philo *philo);
+void	ft_one_more_seated(pthread_mutex_t *mutex, int *philo_seated);
+
+/* ************************************************************************** */
+/* MATH & UTILITIES                              */
+/* ************************************************************************** */
+
 long	ft_atol(char *s);
 int		is_digit(char c);
 long	get_current_time(t_table *table);
 int		ft_usleep(long milliseconds, t_table *table);
-
-//utils
-int		check_args(char **av);
-bool	ft_check_philo_nr(t_table *table);
-void	init_table(char **av, t_table **table);
-void	printf_mutex(t_printf_mutex status, t_philo *philo);
-
-//init_table
-t_philo	create_philo(t_philo *philos, long i, t_table *table);
-t_fork	create_forks(t_fork *forks_table, long i);
-void	puting_the_forks_on_the_table(t_table *table, t_fork **forks_table);
-void	seating_the_gentlemans(t_table *table, t_philo **philo);
-
 int		ft_timez(long eat, long sleep, long die);
-void	*monitor_routine(void *gamela);
-
-//get_and_set
-void	ft_set_bool(pthread_mutex_t *mutex, bool *des, bool val);
-bool	ft_get_bool( pthread_mutex_t *mutex, bool *val);
-long	ft_get_long(pthread_mutex_t *mutex, long *val);
-void	ft_set_int(pthread_mutex_t *mutex, int *des, int val);
-int		ft_get_int(pthread_mutex_t *mutex, int *val);
-void	ft_set_long(pthread_mutex_t *mutex, long *des, long val);
-void	ft_philo_thinks(t_philo *philo);
-
-void	ft_eat_routine(t_philo *philo);
-void	ft_one_more_seated(pthread_mutex_t *mutex, int *philo_seated);
-bool	all_philo_seats(pthread_mutex_t *mutex, int philos, int philo_nb);
-bool	found_dead_philo(t_philo *philo);
-void	ft_set_stop(pthread_mutex_t *mutex, bool *stop, bool val);
-bool	ft_get_stop(pthread_mutex_t *mutex, bool *stop);
+int		check_args(char **av);
 bool	check_av(char **av);
-bool	all_full(t_philo *philo);
-bool	check_gamela(t_table *table, int i);
-void	ft_think(t_philo *philo, long time);
+bool	ft_check_philo_nr(t_table *table);
 void	print_one_dead(char **av);
+
+/* ************************************************************************** */
+/* CLEANUP & TERMINATION                           */
+/* ************************************************************************** */
+
+void	washing_dishes(t_table *table);
+void	kickoff_the_clients(t_table *table);
 
 #endif

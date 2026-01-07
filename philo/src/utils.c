@@ -6,7 +6,7 @@
 /*   By: pesilva- <pesilva-@student.42lisboa.com    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/01/25 19:10:32 by pesilva-          #+#    #+#             */
-/*   Updated: 2025/02/08 01:07:36 by pesilva-         ###   ########.fr       */
+/*   Updated: 2026/01/06 18:44:44 by pesilva-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,7 +55,7 @@ void	init_table(char **av, t_table **table)
 		(*table)->nb_of_meals = ft_atol(av[5]);
 }
 
-void	printf_mutex(t_printf_mutex status, t_philo *philo)
+void	printf_mutex(t_printf_status status, t_philo *philo)
 {
 	long	time;
 

@@ -1,17 +1,27 @@
 /* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   init_table.c                                       :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: pesilva- <pesilva-@student.42lisboa.com    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/01/26 10:19:37 by pesilva-          #+#    #+#             */
-/*   Updated: 2025/02/08 01:10:05 by pesilva-         ###   ########.fr       */
-/*                                                                            */
+/* */
+/* :::      ::::::::   */
+/* init_table.c                                       :+:      :+:    :+:   */
+/* +:+ +:+         +:+     */
+/* By: pesilva- <pesilva-@student.42lisboa.com    +#+  +:+       +#+        */
+/* +#+#+#+#+#+   +#+           */
+/* Created: 2025/01/26 10:19:37 by pesilva-          #+#    #+#             */
+/* Updated: 2025/02/08 17:50:00 by pesilva-         ###   ########.fr       */
+/* */
 /* ************************************************************************** */
 
 #include "../inc/philosophers.h"
 
+/**
+ * @brief Initializes an individual philosopher structure.
+ * Sets the ID, meal counters, and assigns the left/right fork pointers.
+ * * Note: To prevent deadlocks, the first philosopher (index 0) has their
+ * fork picking order swapped compared to the others.
+ * * @param philos Pointer to the array of philosophers.
+ * @param i Index of the philosopher being created.
+ * @param table Pointer to the global table structure.
+ * @return The initialized philosopher structure.
+ */
 t_philo	create_philo(t_philo *philos, long i, t_table *table)
 {
 	philos[i].philo_id = i + 1;
@@ -36,6 +46,12 @@ t_philo	create_philo(t_philo *philos, long i, t_table *table)
 	return (philos[i]);
 }
 
+/**
+ * @brief Initializes an individual fork structure and its mutex.
+ * @param forks_table Pointer to the array of forks.
+ * @param i Index of the fork being created.
+ * @return The initialized fork structure.
+ */
 t_fork	create_forks(t_fork *forks_table, long i)
 {
 	forks_table[i].fork_id = i;
@@ -43,6 +59,11 @@ t_fork	create_forks(t_fork *forks_table, long i)
 	return (forks_table[i]);
 }
 
+/**
+ * @brief Allocates and initializes the array of forks on the table.
+ * @param table Pointer to the global table structure.
+ * @param forks_table Pointer to the fork array pointer to be allocated.
+ */
 void	puting_the_forks_on_the_table(t_table *table, t_fork **forks_table)
 {
 	long	i;
@@ -62,6 +83,12 @@ void	puting_the_forks_on_the_table(t_table *table, t_fork **forks_table)
 	table->forks = *forks_table;
 }
 
+/**
+ * @brief Allocates and initializes the array of philosophers.
+ * Each philosopher is assigned their place and resources at the table.
+ * @param table Pointer to the global table structure.
+ * @param philos Pointer to the philosopher array pointer to be allocated.
+ */
 void	seating_the_gentlemans(t_table *table, t_philo **philos)
 {
 	long	i;
