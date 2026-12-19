@@ -1,54 +1,69 @@
-🍝 Philosophers – Dining Philosophers Problem
-This project is a simulation of the classic Dining Philosophers Problem, developed as part of the 42 school curriculum. The core objective is to learn the fundamentals of concurrent programming, thread management, and synchronization using mutexes.
+# Philosophers
 
-🧐 About the Project
-In this challenge, one or more philosophers sit at a round table with a large bowl of spaghetti in the center. They alternate between three states: eating, thinking, and sleeping.
+A C implementation of the **Dining Philosophers** concurrency problem, developed to explore POSIX threads, mutexes, and synchronisation.
 
-There are as many forks as there are philosophers.
+## Problem
 
-To eat, a philosopher needs two forks (the one on their left and the one on their right).
+A group of philosophers share a table and alternate between eating, sleeping, and thinking. Each philosopher needs access to two forks to eat. If a philosopher waits too long without eating, the simulation reports starvation.
 
-If a philosopher goes too long without eating, they die of starvation.
+The implementation models the philosophers as concurrent threads and uses mutexes to coordinate access to shared resources and state.
 
-The goal is to create an algorithm that ensures no philosopher dies, avoiding deadlocks and race conditions.
+## Requirements
 
-🛠️ Technologies & Concepts
-Language: C (C99 standard)
+- Linux or another POSIX-compatible environment.
+- A C compiler.
+- POSIX threads support (`pthread`).
 
-Threads: Implementation using the pthread.h library.
+## Build
 
-Mutexes: Used to protect the state of the forks and shared data to prevent data races.
+The source and Makefile are inside the `philo/` directory:
 
-Memory Management: Robust allocation and deallocation to ensure zero memory leaks.
-
-🚀 How to Run
-Prerequisites
-cc or gcc compiler.
-
-pthread library (standard on Unix/Linux systems).
-
-Compilation
-In your terminal, navigate to the project folder and run:
-
-Bash
-
+```bash
+cd philo
 make
-Execution
-The program accepts the following arguments:
+```
 
-Bash
+This builds the `philo` executable.
 
-./philo [number_of_philosophers] [time_to_die] [time_to_eat] [time_to_sleep] [number_of_times_each_philosopher_must_eat (optional)]
+## Run
+
+```bash
+./philo number_of_philosophers time_to_die time_to_eat time_to_sleep [meals_per_philosopher]
+```
+
+All timing arguments are expressed in milliseconds. The final argument is optional and specifies how many meals each philosopher must complete before the simulation can finish.
+
 Example:
 
-Bash
-
+```bash
 ./philo 5 800 200 200
-(5 philosophers, they die if they don't eat within 800ms, it takes 200ms to eat and 200ms to sleep)
+```
 
-📊 Technical Requirements
-No Deadlocks: Philosophers must never be stuck waiting for each other indefinitely.
+This starts a simulation with five philosophers, an 800 ms starvation threshold, and 200 ms eating and sleeping durations.
 
-No Data Races: Access to shared variables is strictly controlled via mutexes.
+## Project structure
 
-Efficiency: The simulation must be precise and stop immediately upon the death of a philosopher.s
+- `philo/inc/philosophers.h`: shared structures, constants, and declarations.
+- `philo/src/`: initialisation, thread routines, simulation logic, checks, synchronisation helpers, and cleanup.
+- `philo/Makefile`: compilation and cleanup targets.
+
+## Make targets
+
+Run these commands from the `philo/` directory:
+
+```bash
+make
+make clean
+make fclean
+make re
+```
+
+## Concepts
+
+- POSIX thread creation and lifecycle.
+- Mutex-based synchronisation.
+- Shared-state protection and race-condition avoidance.
+- Timing and starvation detection.
+- Resource allocation and cleanup.
+
+The goal is to coordinate the simulation correctly; this README does not claim that every possible schedule is deadlock-free or race-free. Run the project under appropriate tests and sanitizers when validating changes.
